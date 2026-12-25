@@ -180,7 +180,7 @@
       <topic>/sim_camera/image_raw</topic>
       <gz_frame_id>head_link</gz_frame_id>
       <camera>
-        <horizontal_fov>1.20</horizontal_fov>
+        <horizontal_fov>1.25</horizontal_fov>
         <image>
           <width>640</width>
           <height>480</height>
@@ -257,8 +257,8 @@
     <child link="r_thigh_link"/>
     <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
-    <limit lower="-1.6" upper="1.2" effort="25.0" velocity="8.0"/>
-    <dynamics damping="0.2" friction="0.02"/>
+    <limit lower="-1.6" upper="1.2" effort="55.0" velocity="15.0"/>
+    <dynamics damping="0.15" friction="0.01"/>
   </joint>
 
   <link name="r_thigh_link">
@@ -290,8 +290,8 @@
     <child link="r_shin_link"/>
     <origin xyz="0.0 0.0 -0.093" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
-    <limit lower="-0.1" upper="2.2" effort="25.0" velocity="8.0"/>
-    <dynamics damping="0.2" friction="0.02"/>
+    <limit lower="-0.1" upper="2.2" effort="55.0" velocity="15.0"/>
+    <dynamics damping="0.15" friction="0.01"/>
   </joint>
 
   <link name="r_shin_link">
@@ -315,8 +315,8 @@
     <child link="r_ankle_link"/>
     <origin xyz="0.0 0.0 -0.093" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
-    <limit lower="-1.1" upper="1.1" effort="18.0" velocity="6.0"/>
-    <dynamics damping="0.2" friction="0.02"/>
+    <limit lower="-1.1" upper="1.1" effort="25.0" velocity="10.0"/>
+    <dynamics damping="0.15" friction="0.01"/>
   </joint>
 
   <link name="r_ankle_link">
@@ -362,15 +362,15 @@
       <material name="aluminum"/>
     </visual>
     <collision>
-      <origin xyz="0.025 -0.005 -0.016" rpy="0 0 0"/>
+      <origin xyz="0.025 -0.005 -0.010" rpy="0 0 0"/>
       <geometry>
-        <box size="0.110 0.068 0.032"/>
+        <box size="0.115 0.072 0.048"/>
       </geometry>
     </collision>
     <inertial>
       <origin xyz="0.01 -0.01 -0.02" rpy="0 0 0"/>
-      <mass value="0.35"/>
-      <inertia ixx="0.00025" ixy="0" ixz="0" iyy="0.00045" iyz="0" izz="0.00045"/>
+      <mass value="0.45"/>
+      <inertia ixx="0.00030" ixy="0" ixz="0" iyy="0.00055" iyz="0" izz="0.00055"/>
     </inertial>
   </link>
 
