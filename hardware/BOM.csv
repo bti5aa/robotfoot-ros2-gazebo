@@ -1,0 +1,23 @@
+Item,Quantity,Component,Specification,Purpose,Est_Unit_Price_EGP
+1,1,ESP32 DevKit V1,ESP32-WROOM-32 (30/38-pin Wi-Fi + BT 3.3V),Main robot microcontroller,280
+2,1,PCA9685 Module,16-Channel 12-bit I2C PWM Servo Driver (0x40),Hardware PWM driver for all 14 servos,130
+3,12,Leg Servos (Recommended),DS3218 / DS3225 20-25 kg-cm Metal Gear Digital (6V),6-DOF Right Leg + 6-DOF Left Leg,450
+4,12,Leg Servos (Budget Alternative),MG996R 10-11 kg-cm Metal Gear (6V),Budget alternative for leg joints,170
+5,2,Head Servos,MG996R or MG90S Metal Gear,Head Pan + Head Tilt camera gimbal,120
+6,1,MPU6050 IMU Module,GY-521 6-Axis Accel + Gyro I2C (0x68),Pitch/Roll balance & fall protection,85
+7,1,3S LiPo Battery,11.1V 2200-3000 mAh 30C+ with XT60,Main robot power source,1100
+8,2,Servo Buck Converters,XL4016 8-12A Step-Down (or 10A 6V UBEC) set to 6.00V,Split high-current 6V rails (CH0-7 / CH8-13),180
+9,1,Logic Buck Converter,LM2596 or MP1584 3A Step-Down set to 5.00V,Isolated clean 5V power for ESP32 VIN,45
+10,1,Main Power Switch,20A Rocker / Toggle Switch,Master battery disconnect,25
+11,1,Fuse + Holder,20A Automotive Mini Blade Fuse + Inline Holder,Short-circuit protection,20
+12,2,Servo Bulk Capacitors,2200 uF 16V Low-ESR Electrolytic,Absorbs servo kick/startup current spikes,15
+13,1,Logic Bulk Capacitor,470 uF 16V Electrolytic,Smooths 5V ESP32 logic rail,8
+14,3,Decoupling Capacitors,100 nF (0.1 uF) 50V Ceramic,Filters high-frequency servo EMI noise,3
+15,1,Schottky Diode,1N5822 (3A) or SS34,Prevents 5V logic brownout backfeed,8
+16,2,Voltage Divider Resistors,R1=100k Ohm 1% + R2=22k Ohm 1%,3S LiPo battery voltage sensing on GPIO34,4
+17,1,Pull-Up Resistor,10k Ohm 1/4W,Safe-boot pull-up on PCA9685 OE (GPIO23),2
+18,1,Active Buzzer + Driver,5V Active Buzzer + 2N2222 NPN + 1k Ohm resistor,Low-battery / kick / victory audio cues,20
+19,2,Push Buttons,Tactile 6x6 mm (Start/Mode + E-Stop),Manual trigger & instant PWM cutoff,10
+20,2,Status LEDs + Resistors,1x Green + 1x Red 5mm LED + 2x 220 Ohm,System Ready & Fault/Low-Batt indicators,10
+21,1,USB Webcam,640x480+ UVC USB Camera,Ball detection with OpenCV,350
+22,1,Wiring & Connectors,14 AWG + 18 AWG + 22 AWG Silicone Wire + XT60 + Headers,Power bus & servo harness,150
