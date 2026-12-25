@@ -183,15 +183,15 @@
 
     <!-- ===================== ROBOCUP ORANGE SOCCER BALL ===================== -->
     <model name="soccer_ball">
-      <pose>1.40 -0.04 0.065 0 0 0</pose>
+      <pose>1.25 -0.03 0.075 0 0 0</pose>
       <link name="ball_link">
         <inertial>
           <mass>0.12</mass>
           <inertia>
-            <!-- Solid sphere inertia (2/5)*m*r^2 = 0.000203 -->
-            <ixx>0.000203</ixx>
-            <iyy>0.000203</iyy>
-            <izz>0.000203</izz>
+            <!-- Solid sphere inertia (2/5)*m*r^2 = 0.00027 -->
+            <ixx>0.00027</ixx>
+            <iyy>0.00027</iyy>
+            <izz>0.00027</izz>
             <ixy>0</ixy>
             <ixz>0</ixz>
             <iyz>0</iyz>
@@ -200,7 +200,7 @@
         <collision name="ball_collision">
           <geometry>
             <sphere>
-              <radius>0.065</radius>
+              <radius>0.075</radius>
             </sphere>
           </geometry>
           <surface>
@@ -210,8 +210,8 @@
             </bounce>
             <friction>
               <ode>
-                <mu>0.25</mu>
-                <mu2>0.25</mu2>
+                <mu>0.22</mu>
+                <mu2>0.22</mu2>
               </ode>
             </friction>
           </surface>
@@ -219,13 +219,14 @@
         <visual name="ball_visual">
           <geometry>
             <sphere>
-              <radius>0.065</radius>
+              <radius>0.075</radius>
             </sphere>
           </geometry>
           <material>
-            <ambient>1.0 0.35 0.0 1.0</ambient>
-            <diffuse>1.0 0.40 0.0 1.0</diffuse>
-            <specular>0.3 0.3 0.3 1.0</specular>
+            <ambient>1.0 0.38 0.0 1.0</ambient>
+            <diffuse>1.0 0.42 0.0 1.0</diffuse>
+            <emissive>0.28 0.09 0.0 1.0</emissive>
+            <specular>0.2 0.2 0.2 1.0</specular>
           </material>
         </visual>
       </link>

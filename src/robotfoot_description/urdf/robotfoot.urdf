@@ -1,57 +1,42 @@
 <?xml version="1.0"?>
 <!--
-  RobotFoot Humanoid Soccer Robot URDF for ROS 2 Jazzy + Gazebo Harmonic
-  Kinematics & dimensions adapted from wael-suleiman-UdeS/RobotFoot (Matlab/Control/Main.m):
-    - Femur length (L4)       : 0.093 m
-    - Tibia length (L5)       : 0.093 m
-    - Hip half-width (LTX)    : 0.037 m
-    - Torso height (LTZ)      : 0.122 m
-    - Foot height (LF)        : 0.037 m
-  Joints (20 actuated DOF):
+  Exact SolidWorks RobotFoot Humanoid Soccer Robot URDF
+  Meshes converted directly from wael-suleiman-UdeS/RobotFoot/solidworks/Exports/STEP export/
+  and solidworks/servomoteur/servo.stp (14 actuated DOF matching config.xml):
+    - Head      (2 DOF): head_pan, head_tilt (with integrated Gazebo camera)
     - Right leg (6 DOF): r_hip_yaw, r_hip_roll, r_hip_pitch, r_knee_pitch, r_ankle_pitch, r_ankle_roll
     - Left leg  (6 DOF): l_hip_yaw, l_hip_roll, l_hip_pitch, l_knee_pitch, l_ankle_pitch, l_ankle_roll
-    - Head      (2 DOF): head_pan, head_tilt (+ head camera)
-    - Arms      (6 DOF): r_shoulder_pitch, r_shoulder_roll, r_elbow_pitch,
-                         l_shoulder_pitch, l_shoulder_roll, l_elbow_pitch (for balance & victory dance)
+  Kinematics (Matlab/Control/Main.m):
+    - L4 = 0.093 m (femur), L5 = 0.093 m (tibia), LTX = 0.037 m (hip half-width)
 -->
 <robot name="robotfoot">
 
   <!-- ===================== MATERIALS ===================== -->
-  <material name="dark_grey">
-    <color rgba="0.18 0.18 0.22 1.0"/>
+  <material name="aluminum">
+    <color rgba="0.76 0.79 0.84 1.0"/>
   </material>
-  <material name="aluminium">
-    <color rgba="0.75 0.78 0.82 1.0"/>
+  <material name="servo_charcoal">
+    <color rgba="0.22 0.24 0.29 1.0"/>
   </material>
-  <material name="team_blue">
-    <color rgba="0.10 0.35 0.85 1.0"/>
-  </material>
-  <material name="accent_orange">
-    <color rgba="0.95 0.45 0.05 1.0"/>
-  </material>
-  <material name="boot_black">
-    <color rgba="0.10 0.10 0.12 1.0"/>
-  </material>
-  <material name="invisible">
-    <color rgba="0.0 0.0 0.0 0.0"/>
+  <material name="camera_lens">
+    <color rgba="0.08 0.08 0.10 1.0"/>
   </material>
 
   <!-- ===================== BASE FOOTPRINT (STABILIZED PLANAR GLIDER) ===================== -->
   <!--
-    Provides stable planar locomotion in basic Gazebo simulation via VelocityControl (/cmd_vel)
-    while all 20 humanoid joints animate walking, running, right-leg shooting, and victory dance.
-    The low-friction glider box is offset slightly backward (-0.06 m) so the kicking right foot
-    reaches cleanly in front of it to physically strike the soccer ball.
+    Keeps the bipedal robot upright during basic Gazebo simulation while VelocityControl
+    moves the robot smoothly across the pitch and the articulated SolidWorks legs run,
+    kick the soccer ball, and celebrate.
   -->
   <link name="base_footprint">
     <collision>
-      <origin xyz="-0.06 0.0 0.005" rpy="0 0 0"/>
+      <origin xyz="-0.065 0.0 0.005" rpy="0 0 0"/>
       <geometry>
-        <box size="0.14 0.18 0.01"/>
+        <box size="0.12 0.16 0.01"/>
       </geometry>
     </collision>
     <inertial>
-      <origin xyz="-0.03 0.0 0.02" rpy="0 0 0"/>
+      <origin xyz="-0.03 0.0 0.025" rpy="0 0 0"/>
       <mass value="3.5"/>
       <inertia ixx="0.08" ixy="0.0" ixz="0.0" iyy="0.08" iyz="0.0" izz="0.04"/>
     </inertial>
@@ -62,86 +47,81 @@
     <mu2>0.0</mu2>
   </gazebo>
 
-  <!-- ===================== PELVIS & TORSO ===================== -->
-  <joint name="base_to_pelvis" type="fixed">
+  <!-- ===================== TORSO / CHEST (SolidWorks Chest_Lower/Middle/Upper + 3 Servos) ===================== -->
+  <joint name="base_to_torso" type="fixed">
     <parent link="base_footprint"/>
-    <child link="pelvis_link"/>
-    <!-- Standing pelvis height = LF(0.037) + L5(0.093) + L4(0.093) + 0.012 clearance = 0.235 m -->
-    <origin xyz="0.0 0.0 0.235" rpy="0 0 0"/>
-  </joint>
-
-  <link name="pelvis_link">
-    <visual>
-      <origin xyz="0 0 0.015" rpy="0 0 0"/>
-      <geometry>
-        <box size="0.075 0.11 0.035"/>
-      </geometry>
-      <material name="dark_grey"/>
-    </visual>
-    <inertial>
-      <origin xyz="0 0 0.015" rpy="0 0 0"/>
-      <mass value="0.35"/>
-      <inertia ixx="0.0005" ixy="0" ixz="0" iyy="0.0005" iyz="0" izz="0.0005"/>
-    </inertial>
-  </link>
-
-  <joint name="pelvis_to_torso" type="fixed">
-    <parent link="pelvis_link"/>
     <child link="torso_link"/>
-    <origin xyz="0.0 0.0 0.032" rpy="0 0 0"/>
+    <!-- Standing height: foot_sole(0.031) + L5(0.093) + L4(0.093) + hanche(0.029) + 0.010 clearance = 0.256 m -->
+    <origin xyz="0.0 0.0 0.256" rpy="0 0 0"/>
   </joint>
 
   <link name="torso_link">
-    <!-- Chest (LTZ = 0.122 m) -->
+    <!-- Sheet-metal chest assembly -->
     <visual>
-      <origin xyz="0 0 0.061" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.095 0.135 0.122"/>
+        <mesh filename="package://robotfoot_description/meshes/chest_shell.stl" scale="1 1 1"/>
       </geometry>
-      <material name="team_blue"/>
+      <material name="aluminum"/>
     </visual>
-    <!-- Front jersey stripe -->
+    <!-- Right Hip Yaw Servo -->
     <visual>
-      <origin xyz="0.049 0 0.065" rpy="0 0 0"/>
+      <origin xyz="0.0 -0.037 0.018" rpy="3.14159 0 0"/>
       <geometry>
-        <box size="0.004 0.075 0.055"/>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
       </geometry>
-      <material name="accent_orange"/>
+      <material name="servo_charcoal"/>
+    </visual>
+    <!-- Left Hip Yaw Servo -->
+    <visual>
+      <origin xyz="0.0 0.037 0.018" rpy="3.14159 0 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="servo_charcoal"/>
+    </visual>
+    <!-- Head Pan Servo mounted on top of Chest_Upper -->
+    <visual>
+      <origin xyz="0.0 0.0 0.102" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="servo_charcoal"/>
     </visual>
     <collision>
-      <origin xyz="0 0 0.061" rpy="0 0 0"/>
+      <origin xyz="0 0 0.058" rpy="0 0 0"/>
       <geometry>
-        <box size="0.095 0.135 0.122"/>
+        <box size="0.095 0.102 0.055"/>
       </geometry>
     </collision>
     <inertial>
-      <origin xyz="0 0 0.061" rpy="0 0 0"/>
-      <mass value="0.60"/>
+      <origin xyz="0 0 0.055" rpy="0 0 0"/>
+      <mass value="0.65"/>
       <inertia ixx="0.0020" ixy="0" ixz="0" iyy="0.0018" iyz="0" izz="0.0015"/>
     </inertial>
   </link>
 
-  <!-- ===================== HEAD (2 DOF + GAZEBO CAMERA) ===================== -->
+  <!-- ===================== HEAD (2 DOF: HEAD_PAN + HEAD_TILT + CAMERA) ===================== -->
   <joint name="head_pan" type="revolute">
     <parent link="torso_link"/>
     <child link="neck_link"/>
-    <origin xyz="0.0 0.0 0.128" rpy="0 0 0"/>
+    <origin xyz="0.0 0.0 0.120" rpy="0 0 0"/>
     <axis xyz="0 0 1"/>
-    <limit lower="-1.4" upper="1.4" effort="5.0" velocity="3.0"/>
+    <limit lower="-1.4" upper="1.4" effort="5.0" velocity="3.5"/>
     <dynamics damping="0.1" friction="0.02"/>
   </joint>
 
   <link name="neck_link">
     <visual>
-      <origin xyz="0 0 0.012" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <cylinder radius="0.016" length="0.024"/>
+        <mesh filename="package://robotfoot_description/meshes/head_neck.stl" scale="1 1 1"/>
       </geometry>
-      <material name="aluminium"/>
+      <material name="aluminum"/>
     </visual>
     <inertial>
       <origin xyz="0 0 0.012" rpy="0 0 0"/>
-      <mass value="0.05"/>
+      <mass value="0.04"/>
       <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.00002"/>
     </inertial>
   </link>
@@ -149,245 +129,126 @@
   <joint name="head_tilt" type="revolute">
     <parent link="neck_link"/>
     <child link="head_link"/>
-    <origin xyz="0.0 0.0 0.028" rpy="0 0 0"/>
+    <origin xyz="0.0 0.0 0.017" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
-    <limit lower="-0.7" upper="1.1" effort="5.0" velocity="3.0"/>
+    <limit lower="-0.75" upper="1.15" effort="5.0" velocity="3.5"/>
     <dynamics damping="0.1" friction="0.02"/>
   </joint>
 
   <link name="head_link">
+    <!-- Upright Head Tilt Servo -->
     <visual>
-      <origin xyz="0 0 0.032" rpy="0 0 0"/>
+      <origin xyz="0.0 0.0 0.012" rpy="1.5708 -1.5708 0"/>
       <geometry>
-        <box size="0.072 0.078 0.068"/>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
       </geometry>
-      <material name="aluminium"/>
+      <material name="servo_charcoal"/>
     </visual>
-    <!-- Visor / Camera housing -->
+    <!-- Head Upper Plate -->
     <visual>
-      <origin xyz="0.038 0 0.036" rpy="0 1.5708 0"/>
+      <origin xyz="0.0 0.0 0.035" rpy="0 0 0"/>
       <geometry>
-        <cylinder radius="0.014" length="0.012"/>
+        <mesh filename="package://robotfoot_description/meshes/head_upper.stl" scale="1 1 1"/>
       </geometry>
-      <material name="boot_black"/>
+      <material name="aluminum"/>
+    </visual>
+    <!-- Front Camera Lens Module -->
+    <visual>
+      <origin xyz="0.016 0.0 0.024" rpy="0 1.5708 0"/>
+      <geometry>
+        <cylinder radius="0.009" length="0.010"/>
+      </geometry>
+      <material name="camera_lens"/>
     </visual>
     <inertial>
-      <origin xyz="0 0 0.032" rpy="0 0 0"/>
-      <mass value="0.15"/>
-      <inertia ixx="0.00015" ixy="0" ixz="0" iyy="0.00015" iyz="0" izz="0.00015"/>
+      <origin xyz="0 0 0.018" rpy="0 0 0"/>
+      <mass value="0.12"/>
+      <inertia ixx="0.00010" ixy="0" ixz="0" iyy="0.00010" iyz="0" izz="0.00010"/>
     </inertial>
   </link>
 
-  <joint name="head_to_camera" type="fixed">
-    <parent link="head_link"/>
-    <child link="camera_link"/>
-    <origin xyz="0.046 0.0 0.036" rpy="0 0 0"/>
-  </joint>
-
-  <link name="camera_link">
-    <inertial>
-      <mass value="0.01"/>
-      <inertia ixx="0.000001" ixy="0" ixz="0" iyy="0.000001" iyz="0" izz="0.000001"/>
-    </inertial>
-  </link>
-
-  <!-- Gazebo Head Camera Sensor (used when camera_source:=sim) -->
-  <gazebo reference="camera_link">
+  <!--
+    Camera sensor attached directly to head_link (avoids URDF->SDF fixed-joint lumping!)
+    Positioned clearly in front of the head servo (x=+0.035 m) for unobstructed view.
+  -->
+  <gazebo reference="head_link">
     <sensor name="head_camera" type="camera">
-      <pose>0 0 0 0 0 0</pose>
+      <pose>0.035 0.0 0.024 0 0 0</pose>
       <always_on>true</always_on>
       <visualize>true</visualize>
       <update_rate>20</update_rate>
       <topic>/sim_camera/image_raw</topic>
+      <gz_frame_id>head_link</gz_frame_id>
       <camera>
-        <horizontal_fov>1.15</horizontal_fov>
+        <horizontal_fov>1.20</horizontal_fov>
         <image>
           <width>640</width>
           <height>480</height>
           <format>R8G8B8</format>
         </image>
         <clip>
-          <near>0.04</near>
+          <near>0.03</near>
           <far>25.0</far>
         </clip>
       </camera>
     </sensor>
   </gazebo>
 
-  <!-- ===================== RIGHT ARM (3 DOF) ===================== -->
-  <joint name="r_shoulder_pitch" type="revolute">
-    <parent link="torso_link"/>
-    <child link="r_shoulder_link"/>
-    <origin xyz="0.0 -0.082 0.105" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
-    <limit lower="-3.14" upper="1.57" effort="8.0" velocity="4.0"/>
-    <dynamics damping="0.1" friction="0.02"/>
-  </joint>
-
-  <link name="r_shoulder_link">
-    <visual>
-      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
-      <geometry>
-        <cylinder radius="0.018" length="0.028"/>
-      </geometry>
-      <material name="dark_grey"/>
-    </visual>
-    <inertial>
-      <mass value="0.05"/>
-      <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.00002"/>
-    </inertial>
-  </link>
-
-  <joint name="r_shoulder_roll" type="revolute">
-    <parent link="r_shoulder_link"/>
-    <child link="r_upper_arm_link"/>
-    <origin xyz="0.0 -0.015 0.0" rpy="0 0 0"/>
-    <axis xyz="1 0 0"/>
-    <limit lower="-1.8" upper="0.4" effort="8.0" velocity="4.0"/>
-    <dynamics damping="0.1" friction="0.02"/>
-  </joint>
-
-  <link name="r_upper_arm_link">
-    <visual>
-      <origin xyz="0 0 -0.045" rpy="0 0 0"/>
-      <geometry>
-        <box size="0.028 0.028 0.090"/>
-      </geometry>
-      <material name="aluminium"/>
-    </visual>
-    <inertial>
-      <origin xyz="0 0 -0.045" rpy="0 0 0"/>
-      <mass value="0.08"/>
-      <inertia ixx="0.00008" ixy="0" ixz="0" iyy="0.00008" iyz="0" izz="0.00003"/>
-    </inertial>
-  </link>
-
-  <joint name="r_elbow_pitch" type="revolute">
-    <parent link="r_upper_arm_link"/>
-    <child link="r_forearm_link"/>
-    <origin xyz="0.0 0.0 -0.090" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
-    <limit lower="-2.2" upper="0.2" effort="6.0" velocity="4.0"/>
-    <dynamics damping="0.1" friction="0.02"/>
-  </joint>
-
-  <link name="r_forearm_link">
-    <visual>
-      <origin xyz="0 0 -0.042" rpy="0 0 0"/>
-      <geometry>
-        <box size="0.024 0.024 0.084"/>
-      </geometry>
-      <material name="team_blue"/>
-    </visual>
-    <inertial>
-      <origin xyz="0 0 -0.042" rpy="0 0 0"/>
-      <mass value="0.06"/>
-      <inertia ixx="0.00005" ixy="0" ixz="0" iyy="0.00005" iyz="0" izz="0.00002"/>
-    </inertial>
-  </link>
-
-  <!-- ===================== LEFT ARM (3 DOF) ===================== -->
-  <joint name="l_shoulder_pitch" type="revolute">
-    <parent link="torso_link"/>
-    <child link="l_shoulder_link"/>
-    <origin xyz="0.0 0.082 0.105" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
-    <limit lower="-3.14" upper="1.57" effort="8.0" velocity="4.0"/>
-    <dynamics damping="0.1" friction="0.02"/>
-  </joint>
-
-  <link name="l_shoulder_link">
-    <visual>
-      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
-      <geometry>
-        <cylinder radius="0.018" length="0.028"/>
-      </geometry>
-      <material name="dark_grey"/>
-    </visual>
-    <inertial>
-      <mass value="0.05"/>
-      <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.00002"/>
-    </inertial>
-  </link>
-
-  <joint name="l_shoulder_roll" type="revolute">
-    <parent link="l_shoulder_link"/>
-    <child link="l_upper_arm_link"/>
-    <origin xyz="0.0 0.015 0.0" rpy="0 0 0"/>
-    <axis xyz="1 0 0"/>
-    <limit lower="-0.4" upper="1.8" effort="8.0" velocity="4.0"/>
-    <dynamics damping="0.1" friction="0.02"/>
-  </joint>
-
-  <link name="l_upper_arm_link">
-    <visual>
-      <origin xyz="0 0 -0.045" rpy="0 0 0"/>
-      <geometry>
-        <box size="0.028 0.028 0.090"/>
-      </geometry>
-      <material name="aluminium"/>
-    </visual>
-    <inertial>
-      <origin xyz="0 0 -0.045" rpy="0 0 0"/>
-      <mass value="0.08"/>
-      <inertia ixx="0.00008" ixy="0" ixz="0" iyy="0.00008" iyz="0" izz="0.00003"/>
-    </inertial>
-  </link>
-
-  <joint name="l_elbow_pitch" type="revolute">
-    <parent link="l_upper_arm_link"/>
-    <child link="l_forearm_link"/>
-    <origin xyz="0.0 0.0 -0.090" rpy="0 0 0"/>
-    <axis xyz="0 1 0"/>
-    <limit lower="-2.2" upper="0.2" effort="6.0" velocity="4.0"/>
-    <dynamics damping="0.1" friction="0.02"/>
-  </joint>
-
-  <link name="l_forearm_link">
-    <visual>
-      <origin xyz="0 0 -0.042" rpy="0 0 0"/>
-      <geometry>
-        <box size="0.024 0.024 0.084"/>
-      </geometry>
-      <material name="team_blue"/>
-    </visual>
-    <inertial>
-      <origin xyz="0 0 -0.042" rpy="0 0 0"/>
-      <mass value="0.06"/>
-      <inertia ixx="0.00005" ixy="0" ixz="0" iyy="0.00005" iyz="0" izz="0.00002"/>
-    </inertial>
-  </link>
-
-  <!-- ===================== RIGHT LEG (6 DOF: LTX=0.037, L4=0.093, L5=0.093, LF=0.037) ===================== -->
+  <!-- ===================== RIGHT LEG (6 DOF: SolidWorks Leg_Hanche, Leg_Femur, Leg_Tibia, Leg_Foot, Leg_RightFoot) ===================== -->
   <joint name="r_hip_yaw" type="revolute">
-    <parent link="pelvis_link"/>
+    <parent link="torso_link"/>
     <child link="r_hip_yaw_link"/>
     <origin xyz="0.0 -0.037 0.0" rpy="0 0 0"/>
     <axis xyz="0 0 1"/>
-    <limit lower="-0.8" upper="0.8" effort="15.0" velocity="5.0"/>
+    <limit lower="-0.8" upper="0.8" effort="18.0" velocity="5.0"/>
     <dynamics damping="0.2" friction="0.02"/>
   </joint>
 
   <link name="r_hip_yaw_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/hip_hanche.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="aluminum"/>
+    </visual>
     <inertial>
-      <mass value="0.04"/>
-      <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.00002"/>
+      <origin xyz="0 0 -0.015" rpy="0 0 0"/>
+      <mass value="0.06"/>
+      <inertia ixx="0.00003" ixy="0" ixz="0" iyy="0.00003" iyz="0" izz="0.00003"/>
     </inertial>
   </link>
 
   <joint name="r_hip_roll" type="revolute">
     <parent link="r_hip_yaw_link"/>
     <child link="r_hip_roll_link"/>
-    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <origin xyz="0.0 0.0 -0.029" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-0.8" upper="0.8" effort="15.0" velocity="5.0"/>
+    <limit lower="-0.8" upper="0.8" effort="18.0" velocity="5.0"/>
     <dynamics damping="0.2" friction="0.02"/>
   </joint>
 
   <link name="r_hip_roll_link">
+    <!-- Hip Roll Servo (back) -->
+    <visual>
+      <origin xyz="-0.013 0.0 -0.006" rpy="0 1.5708 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="servo_charcoal"/>
+    </visual>
+    <!-- Hip Pitch Servo (front) -->
+    <visual>
+      <origin xyz="0.015 0.0 -0.006" rpy="-1.5708 1.5708 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="servo_charcoal"/>
+    </visual>
     <inertial>
-      <mass value="0.04"/>
-      <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.00002"/>
+      <origin xyz="0 0 -0.006" rpy="0 0 0"/>
+      <mass value="0.14"/>
+      <inertia ixx="0.00006" ixy="0" ixz="0" iyy="0.00006" iyz="0" izz="0.00006"/>
     </inertial>
   </link>
 
@@ -401,15 +262,24 @@
   </joint>
 
   <link name="r_thigh_link">
+    <!-- Leg_Femur Bracket -->
     <visual>
-      <origin xyz="0 0 -0.0465" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.040 0.040 0.093"/>
+        <mesh filename="package://robotfoot_description/meshes/femur.stl" scale="1 1 1"/>
       </geometry>
-      <material name="aluminium"/>
+      <material name="aluminum"/>
+    </visual>
+    <!-- Knee Pitch Servo -->
+    <visual>
+      <origin xyz="0.0 0.0 -0.072" rpy="-1.5708 1.5708 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="servo_charcoal"/>
     </visual>
     <inertial>
-      <origin xyz="0 0 -0.0465" rpy="0 0 0"/>
+      <origin xyz="0 0 -0.046" rpy="0 0 0"/>
       <mass value="0.16"/>
       <inertia ixx="0.00018" ixy="0" ixz="0" iyy="0.00018" iyz="0" izz="0.00006"/>
     </inertial>
@@ -425,15 +295,16 @@
   </joint>
 
   <link name="r_shin_link">
+    <!-- Leg_Tibia (sheet-metal shin with back cutouts) -->
     <visual>
-      <origin xyz="0 0 -0.0465" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.036 0.036 0.093"/>
+        <mesh filename="package://robotfoot_description/meshes/shin.stl" scale="1 1 1"/>
       </geometry>
-      <material name="dark_grey"/>
+      <material name="aluminum"/>
     </visual>
     <inertial>
-      <origin xyz="0 0 -0.0465" rpy="0 0 0"/>
+      <origin xyz="0 0 -0.046" rpy="0 0 0"/>
       <mass value="0.14"/>
       <inertia ixx="0.00015" ixy="0" ixz="0" iyy="0.00015" iyz="0" izz="0.00005"/>
     </inertial>
@@ -444,14 +315,31 @@
     <child link="r_ankle_link"/>
     <origin xyz="0.0 0.0 -0.093" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
-    <limit lower="-1.1" upper="1.1" effort="15.0" velocity="6.0"/>
+    <limit lower="-1.1" upper="1.1" effort="18.0" velocity="6.0"/>
     <dynamics damping="0.2" friction="0.02"/>
   </joint>
 
   <link name="r_ankle_link">
+    <!-- Ankle Pitch Servo -->
+    <visual>
+      <origin xyz="0.012 0.0 0.008" rpy="-1.5708 1.5708 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="servo_charcoal"/>
+    </visual>
+    <!-- Ankle Roll Servo -->
+    <visual>
+      <origin xyz="-0.015 0.0 0.008" rpy="0 1.5708 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="servo_charcoal"/>
+    </visual>
     <inertial>
-      <mass value="0.04"/>
-      <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.00002"/>
+      <origin xyz="0 0 0.008" rpy="0 0 0"/>
+      <mass value="0.14"/>
+      <inertia ixx="0.00006" ixy="0" ixz="0" iyy="0.00006" iyz="0" izz="0.00006"/>
     </inertial>
   </link>
 
@@ -460,70 +348,85 @@
     <child link="r_foot_link"/>
     <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-0.7" upper="0.7" effort="15.0" velocity="6.0"/>
+    <limit lower="-0.7" upper="0.7" effort="18.0" velocity="6.0"/>
     <dynamics damping="0.2" friction="0.02"/>
   </joint>
 
   <link name="r_foot_link">
-    <!-- Right foot (kicking boot with active collision to shoot the ball!) -->
+    <!-- Right Foot Bracket + Sheet-Metal Plate (active collision box to physically kick the ball!) -->
     <visual>
-      <origin xyz="0.022 0 -0.024" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.105 0.062 0.026"/>
+        <mesh filename="package://robotfoot_description/meshes/right_foot.stl" scale="1 1 1"/>
       </geometry>
-      <material name="boot_black"/>
-    </visual>
-    <!-- Orange toe cap on kicking boot -->
-    <visual>
-      <origin xyz="0.072 0 -0.024" rpy="0 0 0"/>
-      <geometry>
-        <box size="0.015 0.056 0.024"/>
-      </geometry>
-      <material name="accent_orange"/>
+      <material name="aluminum"/>
     </visual>
     <collision>
-      <origin xyz="0.028 0 -0.022" rpy="0 0 0"/>
+      <origin xyz="0.025 -0.005 -0.016" rpy="0 0 0"/>
       <geometry>
-        <box size="0.115 0.068 0.032"/>
+        <box size="0.110 0.068 0.032"/>
       </geometry>
     </collision>
     <inertial>
-      <origin xyz="0.022 0 -0.024" rpy="0 0 0"/>
+      <origin xyz="0.01 -0.01 -0.02" rpy="0 0 0"/>
       <mass value="0.35"/>
       <inertia ixx="0.00025" ixy="0" ixz="0" iyy="0.00045" iyz="0" izz="0.00045"/>
     </inertial>
   </link>
 
-  <!-- ===================== LEFT LEG (6 DOF: LTX=0.037, L4=0.093, L5=0.093, LF=0.037) ===================== -->
+  <!-- ===================== LEFT LEG (6 DOF: SolidWorks Leg_Hanche, Leg_Femur, Leg_Tibia, Leg_Foot, Leg_LeftFoot) ===================== -->
   <joint name="l_hip_yaw" type="revolute">
-    <parent link="pelvis_link"/>
+    <parent link="torso_link"/>
     <child link="l_hip_yaw_link"/>
     <origin xyz="0.0 0.037 0.0" rpy="0 0 0"/>
     <axis xyz="0 0 1"/>
-    <limit lower="-0.8" upper="0.8" effort="15.0" velocity="5.0"/>
+    <limit lower="-0.8" upper="0.8" effort="18.0" velocity="5.0"/>
     <dynamics damping="0.2" friction="0.02"/>
   </joint>
 
   <link name="l_hip_yaw_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/hip_hanche.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="aluminum"/>
+    </visual>
     <inertial>
-      <mass value="0.04"/>
-      <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.00002"/>
+      <origin xyz="0 0 -0.015" rpy="0 0 0"/>
+      <mass value="0.06"/>
+      <inertia ixx="0.00003" ixy="0" ixz="0" iyy="0.00003" iyz="0" izz="0.00003"/>
     </inertial>
   </link>
 
   <joint name="l_hip_roll" type="revolute">
     <parent link="l_hip_yaw_link"/>
     <child link="l_hip_roll_link"/>
-    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <origin xyz="0.0 0.0 -0.029" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-0.8" upper="0.8" effort="15.0" velocity="5.0"/>
+    <limit lower="-0.8" upper="0.8" effort="18.0" velocity="5.0"/>
     <dynamics damping="0.2" friction="0.02"/>
   </joint>
 
   <link name="l_hip_roll_link">
+    <visual>
+      <origin xyz="-0.013 0.0 -0.006" rpy="0 1.5708 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="servo_charcoal"/>
+    </visual>
+    <visual>
+      <origin xyz="0.015 0.0 -0.006" rpy="-1.5708 1.5708 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="servo_charcoal"/>
+    </visual>
     <inertial>
-      <mass value="0.04"/>
-      <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.00002"/>
+      <origin xyz="0 0 -0.006" rpy="0 0 0"/>
+      <mass value="0.14"/>
+      <inertia ixx="0.00006" ixy="0" ixz="0" iyy="0.00006" iyz="0" izz="0.00006"/>
     </inertial>
   </link>
 
@@ -538,14 +441,21 @@
 
   <link name="l_thigh_link">
     <visual>
-      <origin xyz="0 0 -0.0465" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.040 0.040 0.093"/>
+        <mesh filename="package://robotfoot_description/meshes/femur.stl" scale="1 1 1"/>
       </geometry>
-      <material name="aluminium"/>
+      <material name="aluminum"/>
+    </visual>
+    <visual>
+      <origin xyz="0.0 0.0 -0.072" rpy="-1.5708 1.5708 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="servo_charcoal"/>
     </visual>
     <inertial>
-      <origin xyz="0 0 -0.0465" rpy="0 0 0"/>
+      <origin xyz="0 0 -0.046" rpy="0 0 0"/>
       <mass value="0.16"/>
       <inertia ixx="0.00018" ixy="0" ixz="0" iyy="0.00018" iyz="0" izz="0.00006"/>
     </inertial>
@@ -562,14 +472,14 @@
 
   <link name="l_shin_link">
     <visual>
-      <origin xyz="0 0 -0.0465" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.036 0.036 0.093"/>
+        <mesh filename="package://robotfoot_description/meshes/shin.stl" scale="1 1 1"/>
       </geometry>
-      <material name="dark_grey"/>
+      <material name="aluminum"/>
     </visual>
     <inertial>
-      <origin xyz="0 0 -0.0465" rpy="0 0 0"/>
+      <origin xyz="0 0 -0.046" rpy="0 0 0"/>
       <mass value="0.14"/>
       <inertia ixx="0.00015" ixy="0" ixz="0" iyy="0.00015" iyz="0" izz="0.00005"/>
     </inertial>
@@ -580,14 +490,29 @@
     <child link="l_ankle_link"/>
     <origin xyz="0.0 0.0 -0.093" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
-    <limit lower="-1.1" upper="1.1" effort="15.0" velocity="6.0"/>
+    <limit lower="-1.1" upper="1.1" effort="18.0" velocity="6.0"/>
     <dynamics damping="0.2" friction="0.02"/>
   </joint>
 
   <link name="l_ankle_link">
+    <visual>
+      <origin xyz="0.012 0.0 0.008" rpy="-1.5708 1.5708 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="servo_charcoal"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.015 0.0 0.008" rpy="0 1.5708 0"/>
+      <geometry>
+        <mesh filename="package://robotfoot_description/meshes/servo.stl" scale="1 1 1"/>
+      </geometry>
+      <material name="servo_charcoal"/>
+    </visual>
     <inertial>
-      <mass value="0.04"/>
-      <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.00002"/>
+      <origin xyz="0 0 0.008" rpy="0 0 0"/>
+      <mass value="0.14"/>
+      <inertia ixx="0.00006" ixy="0" ixz="0" iyy="0.00006" iyz="0" izz="0.00006"/>
     </inertial>
   </link>
 
@@ -596,39 +521,32 @@
     <child link="l_foot_link"/>
     <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-0.7" upper="0.7" effort="15.0" velocity="6.0"/>
+    <limit lower="-0.7" upper="0.7" effort="18.0" velocity="6.0"/>
     <dynamics damping="0.2" friction="0.02"/>
   </joint>
 
   <link name="l_foot_link">
     <visual>
-      <origin xyz="0.022 0 -0.024" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.105 0.062 0.026"/>
+        <mesh filename="package://robotfoot_description/meshes/left_foot.stl" scale="1 1 1"/>
       </geometry>
-      <material name="boot_black"/>
-    </visual>
-    <visual>
-      <origin xyz="0.072 0 -0.024" rpy="0 0 0"/>
-      <geometry>
-        <box size="0.015 0.056 0.024"/>
-      </geometry>
-      <material name="accent_orange"/>
+      <material name="aluminum"/>
     </visual>
     <inertial>
-      <origin xyz="0.022 0 -0.024" rpy="0 0 0"/>
+      <origin xyz="0.01 0.01 -0.02" rpy="0 0 0"/>
       <mass value="0.25"/>
       <inertia ixx="0.00020" ixy="0" ixz="0" iyy="0.00035" iyz="0" izz="0.00035"/>
     </inertial>
   </link>
 
-  <!-- ===================== ROS 2 CONTROL ===================== -->
+  <!-- ===================== ROS 2 CONTROL (Exact 14 DOF matching RobotFoot config.xml) ===================== -->
   <ros2_control name="GazeboSimSystem" type="system">
     <hardware>
       <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
 
-    <!-- Head -->
+    <!-- Head (2 DOF) -->
     <joint name="head_pan">
       <command_interface name="position"/>
       <state_interface name="position"/>
@@ -640,41 +558,7 @@
       <state_interface name="velocity"/>
     </joint>
 
-    <!-- Right Arm -->
-    <joint name="r_shoulder_pitch">
-      <command_interface name="position"/>
-      <state_interface name="position"/>
-      <state_interface name="velocity"/>
-    </joint>
-    <joint name="r_shoulder_roll">
-      <command_interface name="position"/>
-      <state_interface name="position"/>
-      <state_interface name="velocity"/>
-    </joint>
-    <joint name="r_elbow_pitch">
-      <command_interface name="position"/>
-      <state_interface name="position"/>
-      <state_interface name="velocity"/>
-    </joint>
-
-    <!-- Left Arm -->
-    <joint name="l_shoulder_pitch">
-      <command_interface name="position"/>
-      <state_interface name="position"/>
-      <state_interface name="velocity"/>
-    </joint>
-    <joint name="l_shoulder_roll">
-      <command_interface name="position"/>
-      <state_interface name="position"/>
-      <state_interface name="velocity"/>
-    </joint>
-    <joint name="l_elbow_pitch">
-      <command_interface name="position"/>
-      <state_interface name="position"/>
-      <state_interface name="velocity"/>
-    </joint>
-
-    <!-- Right Leg -->
+    <!-- Right Leg (6 DOF) -->
     <joint name="r_hip_yaw">
       <command_interface name="position"/>
       <state_interface name="position"/>
@@ -706,7 +590,7 @@
       <state_interface name="velocity"/>
     </joint>
 
-    <!-- Left Leg -->
+    <!-- Left Leg (6 DOF) -->
     <joint name="l_hip_yaw">
       <command_interface name="position"/>
       <state_interface name="position"/>
@@ -743,11 +627,9 @@
   <gazebo>
     <plugin filename="gz_ros2_control-system"
             name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-      <!-- Resolved dynamically at launch time by soccer_sim.launch.py -->
       <parameters>__CONTROLLERS_YAML__</parameters>
     </plugin>
 
-    <!-- Smooth planar base locomotion (/cmd_vel) synchronized with leg running gait -->
     <plugin filename="gz-sim-velocity-control-system"
             name="gz::sim::systems::VelocityControl">
       <topic>/cmd_vel</topic>

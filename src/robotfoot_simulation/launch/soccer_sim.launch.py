@@ -2,7 +2,12 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
+from launch.actions import (
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+    SetEnvironmentVariable,
+    TimerAction,
+)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
@@ -18,16 +23,32 @@ def generate_launch_description():
     world_path = os.path.join(sim_share, 'worlds', 'soccer_field.sdf')
     controllers_yaml = os.path.join(sim_share, 'config', 'robotfoot_controllers.yaml')
     urdf_path = os.path.join(desc_share, 'urdf', 'robotfoot.urdf')
+    meshes_dir = os.path.join(desc_share, 'meshes')
 
-    # Inject the resolved controller YAML path into the URDF without requiring xacro
+    # Resolve controller YAML and absolute file:// mesh paths so Gazebo Harmonic
+    # always finds every SolidWorks STL mesh cleanly.
     with open(urdf_path, 'r', encoding='utf-8') as f:
-        robot_description = f.read().replace('__CONTROLLERS_YAML__', controllers_yaml)
+        robot_description = (
+            f.read()
+            .replace('__CONTROLLERS_YAML__', controllers_yaml)
+            .replace('package://robotfoot_description/meshes/', f'file://{meshes_dir}/')
+        )
+
+    # Also export GZ_SIM_RESOURCE_PATH for package:// URI fallback
+    share_parent = os.path.dirname(desc_share)
+    existing_gz_path = os.environ.get('GZ_SIM_RESOURCE_PATH', '')
+    new_gz_path = f'{share_parent}:{existing_gz_path}' if existing_gz_path else share_parent
+
+    set_gz_resource_path = SetEnvironmentVariable(
+        name='GZ_SIM_RESOURCE_PATH',
+        value=new_gz_path,
+    )
 
     # Launch arguments
     camera_source_arg = DeclareLaunchArgument(
         'camera_source',
         default_value='usb',
-        description='Camera input source for OpenCV ball detection: "usb" (real USB webcam) or "sim" (Gazebo head camera).'
+        description='Camera input source: "usb" (physical USB webcam) or "sim" (Gazebo head camera).'
     )
     camera_index_arg = DeclareLaunchArgument(
         'camera_index',
@@ -37,7 +58,7 @@ def generate_launch_description():
     ball_color_arg = DeclareLaunchArgument(
         'ball_color',
         default_value='orange',
-        description='Target ball color preset: orange, red, yellow, green, or blue.'
+        description='Target ball color preset: orange, red, yellow, green, blue, or white.'
     )
     show_window_arg = DeclareLaunchArgument(
         'show_window',
@@ -85,7 +106,7 @@ def generate_launch_description():
         output='screen',
     )
 
-    # 4. Spawn RobotFoot in Gazebo facing the soccer ball and goal
+    # 4. Spawn SolidWorks RobotFoot in Gazebo facing the soccer ball and goal
     spawn_robot = Node(
         package='ros_gz_sim',
         executable='create',
@@ -99,7 +120,7 @@ def generate_launch_description():
         output='screen',
     )
 
-    # 5. Spawn ros2_control controllers (after Gazebo loads the model)
+    # 5. Spawn ros2_control controllers after Gazebo finishes loading the model
     joint_state_broadcaster = Node(
         package='controller_manager',
         executable='spawner',
@@ -149,7 +170,7 @@ def generate_launch_description():
         output='screen',
     )
 
-    # 8. Autonomous Soccer Controller (Search -> Run -> Align -> Shoot -> Victory!)
+    # 8. Autonomous Soccer Controller (Search -> Run -> Shoot -> Victory!)
     soccer_behavior_node = Node(
         package='robotfoot_control',
         executable='soccer_behavior_node',
@@ -162,6 +183,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        set_gz_resource_path,
         camera_source_arg,
         camera_index_arg,
         ball_color_arg,

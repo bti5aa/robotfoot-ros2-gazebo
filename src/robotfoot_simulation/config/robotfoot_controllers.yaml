@@ -13,12 +13,6 @@ whole_body_controller:
     joints:
       - head_pan
       - head_tilt
-      - r_shoulder_pitch
-      - r_shoulder_roll
-      - r_elbow_pitch
-      - l_shoulder_pitch
-      - l_shoulder_roll
-      - l_elbow_pitch
       - r_hip_yaw
       - r_hip_roll
       - r_hip_pitch
