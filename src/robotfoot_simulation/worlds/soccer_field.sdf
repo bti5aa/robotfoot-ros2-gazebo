@@ -1,0 +1,235 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="robotfoot_soccer_world">
+
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- Core Gazebo Harmonic Systems -->
+    <plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system"
+            name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <scene>
+      <ambient>0.65 0.65 0.65 1.0</ambient>
+      <background>0.55 0.78 0.98 1.0</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+
+    <!-- ===================== GREEN SOCCER PITCH ===================== -->
+    <model name="soccer_field">
+      <static>true</static>
+      <link name="field_link">
+        <collision name="ground_collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>20 20</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.4</mu>
+                <mu2>0.4</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="turf_visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>12 8</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.12 0.52 0.16 1</ambient>
+            <diffuse>0.14 0.58 0.18 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <!-- White Center Line -->
+        <visual name="center_line">
+          <pose>0 0 0.002 0 0 0</pose>
+          <geometry>
+            <box><size>0.05 5.0 0.002</size></box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.95 0.95 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+        <!-- White Goal Line -->
+        <visual name="goal_line">
+          <pose>3.2 0 0.002 0 0 0</pose>
+          <geometry>
+            <box><size>0.05 5.0 0.002</size></box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.95 0.95 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+        <!-- Left Touchline -->
+        <visual name="left_touchline">
+          <pose>1.2 2.5 0.002 0 0 0</pose>
+          <geometry>
+            <box><size>4.0 0.05 0.002</size></box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.95 0.95 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+        <!-- Right Touchline -->
+        <visual name="right_touchline">
+          <pose>1.2 -2.5 0.002 0 0 0</pose>
+          <geometry>
+            <box><size>4.0 0.05 0.002</size></box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.95 0.95 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===================== SOCCER GOAL (at x = 3.2 m) ===================== -->
+    <model name="soccer_goal">
+      <static>true</static>
+      <pose>3.2 0 0 0 0 0</pose>
+      <link name="goal_frame">
+        <!-- Left Post -->
+        <visual name="left_post_vis">
+          <pose>0 0.75 0.45 0 0 0</pose>
+          <geometry><cylinder><radius>0.035</radius><length>0.90</length></cylinder></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <collision name="left_post_col">
+          <pose>0 0.75 0.45 0 0 0</pose>
+          <geometry><cylinder><radius>0.035</radius><length>0.90</length></cylinder></geometry>
+        </collision>
+        <!-- Right Post -->
+        <visual name="right_post_vis">
+          <pose>0 -0.75 0.45 0 0 0</pose>
+          <geometry><cylinder><radius>0.035</radius><length>0.90</length></cylinder></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <collision name="right_post_col">
+          <pose>0 -0.75 0.45 0 0 0</pose>
+          <geometry><cylinder><radius>0.035</radius><length>0.90</length></cylinder></geometry>
+        </collision>
+        <!-- Crossbar -->
+        <visual name="crossbar_vis">
+          <pose>0 0 0.90 1.5708 0 0</pose>
+          <geometry><cylinder><radius>0.035</radius><length>1.56</length></cylinder></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <collision name="crossbar_col">
+          <pose>0 0 0.90 1.5708 0 0</pose>
+          <geometry><cylinder><radius>0.035</radius><length>1.56</length></cylinder></geometry>
+        </collision>
+        <!-- Back Net Wall (catches the kicked ball) -->
+        <visual name="back_net_vis">
+          <pose>0.55 0 0.45 0 0 0</pose>
+          <geometry><box><size>0.03 1.50 0.90</size></box></geometry>
+          <material><ambient>0.9 0.9 0.9 0.45</ambient><diffuse>0.9 0.9 0.9 0.45</diffuse></material>
+        </visual>
+        <collision name="back_net_col">
+          <pose>0.55 0 0.45 0 0 0</pose>
+          <geometry><box><size>0.03 1.50 0.90</size></box></geometry>
+        </collision>
+        <!-- Left Side Net -->
+        <visual name="left_net_vis">
+          <pose>0.275 0.75 0.45 0 0 0</pose>
+          <geometry><box><size>0.55 0.02 0.90</size></box></geometry>
+          <material><ambient>0.9 0.9 0.9 0.35</ambient><diffuse>0.9 0.9 0.9 0.35</diffuse></material>
+        </visual>
+        <collision name="left_net_col">
+          <pose>0.275 0.75 0.45 0 0 0</pose>
+          <geometry><box><size>0.55 0.02 0.90</size></box></geometry>
+        </collision>
+        <!-- Right Side Net -->
+        <visual name="right_net_vis">
+          <pose>0.275 -0.75 0.45 0 0 0</pose>
+          <geometry><box><size>0.55 0.02 0.90</size></box></geometry>
+          <material><ambient>0.9 0.9 0.9 0.35</ambient><diffuse>0.9 0.9 0.9 0.35</diffuse></material>
+        </visual>
+        <collision name="right_net_col">
+          <pose>0.275 -0.75 0.45 0 0 0</pose>
+          <geometry><box><size>0.55 0.02 0.90</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- ===================== ROBOCUP ORANGE SOCCER BALL ===================== -->
+    <model name="soccer_ball">
+      <pose>1.40 -0.04 0.065 0 0 0</pose>
+      <link name="ball_link">
+        <inertial>
+          <mass>0.12</mass>
+          <inertia>
+            <!-- Solid sphere inertia (2/5)*m*r^2 = 0.000203 -->
+            <ixx>0.000203</ixx>
+            <iyy>0.000203</iyy>
+            <izz>0.000203</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="ball_collision">
+          <geometry>
+            <sphere>
+              <radius>0.065</radius>
+            </sphere>
+          </geometry>
+          <surface>
+            <bounce>
+              <restitution_coefficient>0.55</restitution_coefficient>
+              <threshold>0.01</threshold>
+            </bounce>
+            <friction>
+              <ode>
+                <mu>0.25</mu>
+                <mu2>0.25</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="ball_visual">
+          <geometry>
+            <sphere>
+              <radius>0.065</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1.0 0.35 0.0 1.0</ambient>
+            <diffuse>1.0 0.40 0.0 1.0</diffuse>
+            <specular>0.3 0.3 0.3 1.0</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>
