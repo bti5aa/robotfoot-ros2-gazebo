@@ -22,6 +22,7 @@ The robot uses **OpenCV** (via a real **USB webcam** or its **Gazebo head camera
 8. [Installation, Build & Launch (Ubuntu 24.04 + ROS 2 Jazzy)](#8-installation-build--launch-ubuntu-2404--ros-2-jazzy)
 9. [Launch Arguments & Interactive Controls](#9-launch-arguments--interactive-controls)
 10. [Troubleshooting & Tuning](#10-troubleshooting--tuning)
+11. [Real Hardware Build: ESP32 Controller, Power, Wiring, Custom PCB & Firmware](#11-real-hardware-build-esp32-controller-power-wiring-custom-pcb--firmware)
 
 ---
 
@@ -35,17 +36,29 @@ The original `RobotFoot-master` repository (`wael-suleiman-UdeS/RobotFoot`) is a
 | `Matlab/Control/` & `Matlab/bezier/` | DH kinematics, Jacobian IK (`Main.m`), walking (`MouvementWalk.m`), right-leg kicking (`MouvementKickRightLeg.m`), and ZMP/Bézier CoM trajectories. | **Yes** — exact link lengths (`L4 = 0.093 m`, `L5 = 0.093 m`, `LTX = 0.037 m`, `LTZ = 0.122 m`, `LF = 0.037 m`) and kick phases. |
 | `Embedded_Computer/` | Standalone C++ code (`RobotFoot.cpp`), XML servo config (`config.xml` for 14 HerculeX servos), and OpenCV vision (`ColorFinder.cpp`). | **Yes** — exact 14-DOF joint layout, HSV + morphology + circle ball-detection algorithm, and walk-vs-kick logic. |
 | `Darwin/` | Reference DARwIn-OP C++ framework and Eigen library. | Reference only. |
-| `cartectrl/`, `Altium/`, `PCB/` | STM32F4 microcontroller firmware and PCB schematics/layouts. | Hardware-only. |
+| `cartectrl/`, `Altium/`, `PCB/` | STM32F4 microcontroller firmware and PCB schematics/layouts. | Replaced with our modern **ESP32 + PCA9685 + Split 6V Power + Custom Carrier PCB** in `hardware/` & `firmware/`. |
 | `3D Printer/`, `config_moteurs/` | 3D printer firmware (`Configuration.h`) and servo setup files. | Hardware-only. |
 | `doc/`, `Livrables/`, `Report/`, `Budget/`, `Marketing/` | ZMP/IK research papers, project reports, budgets, and French user manual. | Documentation reference only. |
 
 ---
 
-## 2. Repository Structure & Included SolidWorks / URDF Files
+## 2. Repository Structure & Included SolidWorks / URDF / Hardware Files
 
 ```text
 robotfoot-ros2-gazebo/
 ├── README.md
+├── firmware/
+│   └── robotfoot_esp32/                        # Complete ESP32 Firmware (Arduino IDE + PlatformIO)
+│       ├── robotfoot_esp32.ino                 # 14-servo PCA9685 + MPU6050 + Battery + Serial/UDP
+│       ├── config.h                            # GPIO pinout, trim offsets, limits, Wi-Fi config
+│       └── platformio.ini                      # One-click PlatformIO build config
+├── hardware/
+│   ├── HARDWARE_GUIDE.md                       # Complete BOM, power budget, pinouts, wiring & PCB guide
+│   ├── diagrams/
+│   │   ├── esp32_wiring_diagram.png            # Full color-coded ESP32 + split-rail power schematic
+│   │   └── robotfoot_pcb_layout.png            # 85x75 mm 2-layer 2oz custom carrier PCB layout
+│   └── pcb/
+│       └── robotfoot_esp32_netlist.txt         # EasyEDA / KiCad schematic netlist
 ├── scripts/
 │   └── convert_solidworks_to_stl.py            # Reproducible STEP -> ROS 2 STL mesh converter
 ├── solidworks_cad/
@@ -72,15 +85,6 @@ robotfoot-ros2-gazebo/
     ├── robotfoot_description/                  # Robot URDF, SolidWorks STL meshes, RViz display
     │   ├── urdf/robotfoot.urdf                 # Exact 14-DOF SolidWorks RobotFoot URDF
     │   ├── meshes/                             # 9 meter-scale binary STL meshes used by Gazebo/RViz
-    │   │   ├── chest_shell.stl
-    │   │   ├── femur.stl
-    │   │   ├── head_neck.stl
-    │   │   ├── head_upper.stl
-    │   │   ├── hip_hanche.stl
-    │   │   ├── left_foot.stl
-    │   │   ├── right_foot.stl
-    │   │   ├── servo.stl
-    │   │   └── shin.stl
     │   ├── launch/display.launch.py
     │   └── rviz/robotfoot.rviz
     ├── robotfoot_simulation/                   # Gazebo Harmonic world, ros2_control config, launch
@@ -91,9 +95,13 @@ robotfoot-ros2-gazebo/
     │   └── robotfoot_vision/
     │       ├── usb_camera_node.py              # OpenCV VideoCapture publisher (/usb_camera/image_raw)
     │       └── ball_detector_node.py           # HSV + morphology + circle detector (/ball_detection)
-    └── robotfoot_control/                      # Autonomous soccer behavior state machine
-        └── robotfoot_control/
-            └── soccer_behavior_node.py         # SEARCH -> RUN -> ALIGN_KICK -> SHOOT -> VICTORY
+    ├── robotfoot_control/                      # Autonomous soccer behavior state machine
+    │   └── robotfoot_control/
+    │       └── soccer_behavior_node.py         # SEARCH -> RUN -> ALIGN_KICK -> SHOOT -> VICTORY
+    └── robotfoot_hardware/                     # ROS 2 <-> ESP32 real-hardware bridge (USB Serial / Wi-Fi UDP)
+        ├── launch/real_robot.launch.py         # Launch real ESP32 robot with USB cam + OpenCV
+        └── robotfoot_hardware/
+            └── esp32_bridge_node.py            # Streams 14 joints to ESP32 + publishes battery/IMU
 ```
 
 ---
@@ -318,3 +326,39 @@ ros2 launch robotfoot_description display.launch.py
   Press **`m`** in the OpenCV window to inspect the mask, then **left-click directly on the ball** to lock onto its exact HSV color under your lighting!
 - **Tune kick standing distance or speed:**
   Edit `TARGET_KICK_DX` (`0.20`), `TARGET_KICK_DY` (`-0.037`), or `run_speed` (`0.42`) in [`src/robotfoot_control/robotfoot_control/soccer_behavior_node.py`](src/robotfoot_control/robotfoot_control/soccer_behavior_node.py).
+
+---
+
+## 11. Real Hardware Build: ESP32 Controller, Power, Wiring, Custom PCB & Firmware
+
+Full electrical schematics, BOM, power budget, pinouts, EasyEDA/KiCad netlist, and calibration steps are documented in **[`hardware/HARDWARE_GUIDE.md`](hardware/HARDWARE_GUIDE.md)**.
+
+### Electrical & Power Summary
+- **Controller:** ESP32 DevKit V1 + **PCA9685** 16-Channel 12-bit I2C PWM Servo Driver (`0x40`, safe boot `OE` on `GPIO23`) + **MPU6050** IMU (`0x68`)
+- **Servos (14×):** 12× **DS3218 / DS3225** (or **MG996R**) leg servos + 2× head pan/tilt servos
+- **Power (3S LiPo 11.1V 2200–3000mAh 30C + 20A Fuse + 20A Switch):**
+  - **2× XL4016 (8–10A) Buck Converters @ 6.0V** (split high-current rails: Buck #1 feeds Head + Right Leg CH 0–7, Buck #2 feeds Left Leg CH 8–13, each with a `2200 µF 16V` + `100 nF` cap)
+  - **1× Dedicated LM2596 / MP1584 Buck @ 5.0V** + `1N5822` Schottky + `470 µF` cap for clean isolated ESP32 `VIN` power (prevents ESP32 brownout resets!)
+  - **Battery Monitor:** `100 kΩ / 22 kΩ` divider into `GPIO34` (3S cutoff warning at `10.2V`)
+  - **Star Common Ground** linking battery, all 3 bucks, ESP32, PCA9685, MPU6050, and all 14 servos
+- **Custom 85 × 75 mm 2-Layer 2 oz Carrier PCB:** Fits directly inside the SolidWorks `Chest_Middle.STEP` torso cavity — layout in [`hardware/diagrams/robotfoot_pcb_layout.png`](hardware/diagrams/robotfoot_pcb_layout.png) and netlist in [`hardware/pcb/robotfoot_esp32_netlist.txt`](hardware/pcb/robotfoot_esp32_netlist.txt).
+
+| ESP32 Wiring Diagram | Custom 85×75 mm Carrier PCB |
+| :---: | :---: |
+| ![ESP32 Wiring](hardware/diagrams/esp32_wiring_diagram.png) | ![PCB Layout](hardware/diagrams/robotfoot_pcb_layout.png) |
+
+### Flash ESP32 & Launch Real Hardware Mode
+1. Flash [`firmware/robotfoot_esp32/robotfoot_esp32.ino`](firmware/robotfoot_esp32/robotfoot_esp32.ino) (Arduino IDE with `Adafruit PWM Servo Driver Library`, or `pio run -t upload` using `platformio.ini`).
+2. Install `python3-serial` on Ubuntu and launch real hardware mode with your USB webcam:
+   ```bash
+   sudo apt install -y python3-serial
+   sudo usermod -aG dialout $USER   # log out & back in once
+   cd ~/robotfoot_ws && colcon build --symlink-install && source install/setup.bash
+
+   # Run real ESP32 robot over USB Serial:
+   ros2 launch robotfoot_hardware real_robot.launch.py transport:=serial serial_port:=/dev/ttyUSB0 camera_index:=0
+
+   # Or wirelessly over Wi-Fi UDP (set USE_WIFI_UDP 1 in config.h):
+   ros2 launch robotfoot_hardware real_robot.launch.py transport:=udp esp32_ip:=192.168.1.50 udp_port:=8888
+   ```
+

@@ -1,0 +1,78 @@
+# RobotFoot_ESP32_Carrier_v1 — Schematic Netlist (EasyEDA / KiCad Reference)
+# Board Size: 85.0 mm x 75.0 mm | 2-Layer | 2 oz Copper | 4x M3 Mounting Holes
+# Fits directly inside SolidWorks Chest_Middle.STEP (101.6 x 95.1 x 46.6 mm)
+
+[NET: VBAT_RAW]  (4.5 mm pour, 20A max)
+  J_BATT.POS -> F1.1 (20A Blade Fuse)
+  F1.2 -> SW_MAIN.1 (20A Main Rocker Switch)
+
+[NET: VBAT_SW]   (4.5 mm pour, 20A max)
+  SW_MAIN.2 -> J_BUCK1_IN.POS (XL4016 #1 IN+)
+  SW_MAIN.2 -> J_BUCK2_IN.POS (XL4016 #2 IN+)
+  SW_MAIN.2 -> J_BUCK3_IN.POS (LM2596/MP1584 IN+)
+  SW_MAIN.2 -> R1.1 (100k 1% Voltage Divider)
+
+[NET: V_SERVO_A] (6.0V, 10A max, 3.0 mm pour)
+  J_BUCK1_OUT.POS -> C1.POS (2200uF 16V Electrolytic)
+  J_BUCK1_OUT.POS -> C4.1 (100nF Ceramic)
+  J_BUCK1_OUT.POS -> U_PCA9685.V+
+  J_BUCK1_OUT.POS -> J_S0.VCC .. J_S7.VCC (CH 0..7: Head + Right Leg)
+
+[NET: V_SERVO_B] (6.0V, 10A max, 3.0 mm pour)
+  J_BUCK2_OUT.POS -> C2.POS (2200uF 16V Electrolytic)
+  J_BUCK2_OUT.POS -> C5.1 (100nF Ceramic)
+  J_BUCK2_OUT.POS -> J_S8.VCC .. J_S13.VCC (CH 8..13: Left Leg)
+
+[NET: V_LOGIC_5V] (5.0V, 3A max, 0.8 mm trace)
+  J_BUCK3_OUT.POS -> D1.A (1N5822 Schottky Anode)
+  D1.K -> C3.POS (470uF 16V Electrolytic)
+  D1.K -> C6.1 (100nF Ceramic)
+  D1.K -> JP_5V.1 (2-pin Jumper — remove when testing USB-only)
+  JP_5V.2 -> U_ESP32.VIN
+  D1.K -> BZ1.POS (Active Buzzer +)
+
+[NET: V_3V3] (3.3V logic, 0.5 mm trace)
+  U_ESP32.3V3 -> U_PCA9685.VCC
+  U_ESP32.3V3 -> U_MPU6050.VCC
+  U_ESP32.3V3 -> R_OE.1 (10k pull-up for safe boot!)
+
+[NET: I2C_SDA] (0.3 mm trace)
+  U_ESP32.GPIO21 -> U_PCA9685.SDA
+  U_ESP32.GPIO21 -> U_MPU6050.SDA
+
+[NET: I2C_SCL] (0.3 mm trace)
+  U_ESP32.GPIO22 -> U_PCA9685.SCL
+  U_ESP32.GPIO22 -> U_MPU6050.SCL
+
+[NET: SERVO_OE] (0.3 mm trace, Active LOW)
+  U_ESP32.GPIO23 -> U_PCA9685.OE
+  R_OE.2 -> U_PCA9685.OE
+
+[NET: VBAT_SENSE] (0.3 mm trace)
+  R1.2 (100k) -> R2.1 (22k) -> C7.1 (100nF) -> U_ESP32.GPIO34
+
+[NET: BUZZER_DRV]
+  U_ESP32.GPIO25 -> R_BZ.1 (1k)
+  R_BZ.2 -> Q1.B (2N2222 NPN Base)
+  Q1.C -> BZ1.NEG
+  Q1.E -> GND
+
+[NET: BTN_START]
+  U_ESP32.GPIO26 -> SW_START.1 (SW_START.2 -> GND)
+
+[NET: BTN_ESTOP]
+  U_ESP32.GPIO27 -> SW_ESTOP.1 (SW_ESTOP.2 -> GND)
+
+[NET: LED_GREEN]
+  U_ESP32.GPIO32 -> R_LED1.1 (220R) -> LED_GRN.A (LED_GRN.K -> GND)
+
+[NET: LED_RED]
+  U_ESP32.GPIO33 -> R_LED2.1 (220R) -> LED_RED.A (LED_RED.K -> GND)
+
+[NET: PWM_CH0 .. PWM_CH13] (0.3 mm traces)
+  U_PCA9685.PWM0..PWM13 -> J_S0.SIG .. J_S13.SIG
+
+[NET: GND] (Full Bottom Layer Copper Pour — Star Ground)
+  ALL GND pins: J_BATT.NEG, J_BUCK1..3.GND, C1..C7.NEG, U_ESP32.GND,
+  U_PCA9685.GND, U_MPU6050.GND, J_S0..J_S13.GND, R2.2, Q1.E,
+  SW_START.2, SW_ESTOP.2, LED_GRN.K, LED_RED.K
